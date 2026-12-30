@@ -240,7 +240,13 @@ const char *loader_boot(uintptr_t dtb)
 		con_hex2("SRC", "off=", (uint32_t)s->file_off, "sz=", (uint32_t)s->file_size);
 		if (dst < p->phys_base || dst + s->vmsize > p->phys_base + p->mem_size)
 			return "segment outside physical memory";
-		copy64(dst, rd_start + s->file_off, s->file_size);
+		for (uint64_t off = 0; off < s->file_size; off += 0x100000) {
+			uint64_t chunk = s->file_size - off;
+			if (chunk > 0x100000)
+				chunk = 0x100000;
+			con_hex2("CP", "off=", (uint32_t)off, "chunk=", (uint32_t)chunk);
+			copy64(dst + off, rd_start + s->file_off + off, chunk);
+		}
 		if (s->vmsize > s->file_size)
 			zero64(dst + ((s->file_size + 7) & ~7UL), s->vmsize - ((s->file_size + 7) & ~7UL));
 		con_hex2("SEGDONE", "i=", i, "dsto=", (uint32_t)(dst + s->vmsize));
