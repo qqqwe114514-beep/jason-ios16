@@ -107,7 +107,13 @@ def build(seed=None, qemu=False, native=False, board=DEFAULT_BOARD, product_adt=
     cfg = BOARDS[board]
     fb_w, fb_h, fb_stride = cfg['panel_w'], cfg['panel_h'], cfg['panel_w'] * 4
     fb_size = fb_stride * fb_h
-    phys_base, mem_size = PHYS_BASE, MEM_SIZE
+    if board == 'jason':
+        # jason (Mi Note 3) DRAM starts at 0x80000000, not 0x40000000 like
+        # lavender.  0xB2000000..0xFFFFFFFF is contiguous System RAM above the
+        # persistent_ram carve-out (Linux: 0xb0400000-0x1fd8bffff).
+        phys_base, mem_size = 0xB2000000, 0x4E000000
+    else:
+        phys_base, mem_size = PHYS_BASE, MEM_SIZE
     gicd, gicr, timebase = (QEMU_GICD, QEMU_GICR, QEMU_TIMEBASE) if qemu else (GICD, GICR, TIMEBASE)
     seed = seed if seed is not None else os.urandom(64)
     phandle = iter(range(1, 1000))
