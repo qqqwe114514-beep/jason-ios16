@@ -84,7 +84,7 @@ diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
  	south = ml_io_map_unmappable(WHYRED_TLMM_BASE + WHYRED_TLMM_SOUTH,
  	    0x10000, VM_WIMG_IO);
  	north = ml_io_map_unmappable(WHYRED_TLMM_BASE + WHYRED_TLMM_NORTH,
-@@ -1526,10 +1595,10 @@
+@@ -1526,10 +1595,16 @@
  	    "irq cfg %08x io %08x\n", (void *)south, (void *)north, rst_cfg,
  	    rst_io, irq_cfg, irq_io);
  
@@ -92,14 +92,20 @@ diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
 -	pin_setup(&touch_scl, south, WHYRED_SCL);
 -	printf("WHYRED TOUCH: sda%d ctl %08x scl%d ctl %08x; idle sda %d scl "
 -	    "%d\n", WHYRED_SDA, touch_sda.idle, WHYRED_SCL, touch_scl.idle,
++	printf("JASON TOUCH: about to set up sda pin %u ctl %p\n", sda_pin,
++	    (void *)(south + TLMM_REG_SIZE * sda_pin));
 +	pin_setup(&touch_sda, south, sda_pin);
++	printf("JASON TOUCH: sda pin ready, idle %08x\n", touch_sda.idle);
++	printf("JASON TOUCH: about to set up scl pin %u ctl %p\n", scl_pin,
++	    (void *)(south + TLMM_REG_SIZE * scl_pin));
 +	pin_setup(&touch_scl, south, scl_pin);
++	printf("JASON TOUCH: scl pin ready, idle %08x\n", touch_scl.idle);
 +	printf("WHYRED TOUCH: sda%u ctl %08x scl%u ctl %08x; idle sda %d scl "
 +	    "%d\n", sda_pin, touch_sda.idle, scl_pin, touch_scl.idle,
  	    pin_read(&touch_sda), pin_read(&touch_scl));
  
  	pulsed = i2c_clear_bus();
-@@ -1627,6 +1696,23 @@
+@@ -1627,6 +1702,23 @@
  		dsx_identify(&dsx);
  		if (touch_s) {
  			dsx_touch_test(&dsx, touch_s);
