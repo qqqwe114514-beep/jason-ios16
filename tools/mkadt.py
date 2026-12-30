@@ -49,6 +49,13 @@ BOARDS = {
         'ecid': 0x5748595245440001,          # 'WHYRED\0\1', synthetic
         'manifest': b'whyred boot manifest',
     },
+    'jason': {
+        'name': 'jason', 'soc': 'sdm660',
+        'panel_w': 1080, 'panel_h': 1920,
+        'cpu_hz': 2200000000,
+        'ecid': 0x4a41534f4e000001,          # 'JASON\0\1', synthetic
+        'manifest': b'jason boot manifest',
+    },
 }
 DEFAULT_BOARD = 'lavender'
 FB_W, FB_H = BOARDS[DEFAULT_BOARD]['panel_w'], BOARDS[DEFAULT_BOARD]['panel_h']
@@ -187,7 +194,7 @@ def build(seed=None, qemu=False, native=False, board=DEFAULT_BOARD, product_adt=
             ('canvas-width', u32(fb_w if native else 1125)),
             ('canvas-height', u32(fb_h if native else 2436)),
         ])]
-    if board == 'lavender':
+    if board in ('lavender', 'jason'):
         arm_io_children.extend([
             node('tlmm', [
                 ph(),
@@ -195,6 +202,9 @@ def build(seed=None, qemu=False, native=False, board=DEFAULT_BOARD, product_adt=
                 ('compatible', cstr('qcom,sdm660-pinctrl')),
                 ('reg', u64(TLMM - SOC_BASE, TLMM_SIZE)),
             ]),
+        ])
+    if board == 'lavender':
+        arm_io_children.extend([
             node('i2c0', [
                 ph(),
                 ('device_type', cstr('i2c-controller')),
@@ -266,7 +276,7 @@ def build(seed=None, qemu=False, native=False, board=DEFAULT_BOARD, product_adt=
     product = [node('product', [ph()] + product_props)] if product_props else []
 
     root_children = [chosen, defaults, cpus, arm_io, fbcon, buttons, sdhci]
-    if board == 'lavender':
+    if board in ('lavender', 'jason'):
         root_children.append(node('soc', [
             ph(),
             ('compatible', cstr('simple-bus')),
