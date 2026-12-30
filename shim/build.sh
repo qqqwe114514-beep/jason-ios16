@@ -8,7 +8,8 @@ BOARD="${BOARD:-whyred}"
 case "$BOARD" in
 	whyred|WHYRED)   BOARD_LC=whyred;  BOARD_DEFINE=-DBOARD_WHYRED ;;
 	lavender|LAVENDER) BOARD_LC=lavender; BOARD_DEFINE=-DBOARD_LAVENDER ;;
-	*) echo "error: BOARD must be whyred or lavender (got '$BOARD')" >&2; exit 2 ;;
+	jason|JASON)     BOARD_LC=jason;   BOARD_DEFINE=-DBOARD_JASON ;;
+	*) echo "error: BOARD must be whyred, lavender or jason (got '$BOARD')" >&2; exit 2 ;;
 esac
 
 PAYLOAD="${1:-}"
@@ -186,7 +187,7 @@ python3 ../tools/mkbootimg.py \
 # handed over as an "iOS root" image that booted the ramdisk probe because the
 # payload still said rd=md0.
 img_size=$(wc -c < out/shim-boot.img)
-MAX_SIZE=$([ "$BOARD_LC" = "lavender" ] && echo 7340032 || echo 6291456)
+MAX_SIZE=$([ "$BOARD_LC" = "lavender" ] || [ "$BOARD_LC" = "jason" ] && echo 7340032 || echo 6291456)
 if [ "$img_size" -gt "$MAX_SIZE" ]; then
 	echo "error: out/shim-boot.img is $img_size bytes; $BOARD_LC's ABL limit is $MAX_SIZE" >&2
 	exit 1
