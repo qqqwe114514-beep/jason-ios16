@@ -236,11 +236,14 @@ const char *loader_boot(uintptr_t dtb)
 	for (uint32_t i = 0; i < p->nsegs; i++) {
 		const struct payload_seg *s = &p->segs[i];
 		uintptr_t dst = s->vmaddr + pa_of_va_base;
+		con_hex2("SEG", "i=", i, "dst=", (uint32_t)dst);
+		con_hex2("SRC", "off=", (uint32_t)s->file_off, "sz=", (uint32_t)s->file_size);
 		if (dst < p->phys_base || dst + s->vmsize > p->phys_base + p->mem_size)
 			return "segment outside physical memory";
 		copy64(dst, rd_start + s->file_off, s->file_size);
 		if (s->vmsize > s->file_size)
 			zero64(dst + ((s->file_size + 7) & ~7UL), s->vmsize - ((s->file_size + 7) & ~7UL));
+		con_hex2("SEGDONE", "i=", i, "dsto=", (uint32_t)(dst + s->vmsize));
 	}
 	con_hex2("SEGS", "n=", p->nsegs, "end=", p->kernel_end + pa_of_va_base);
 
