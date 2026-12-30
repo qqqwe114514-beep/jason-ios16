@@ -693,6 +693,14 @@ jobs:
             RUN_ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=lavender-sweetgl-a512&per_page=10"               --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | reverse | .[0].workflow_run.id // empty' || true)"
           fi
           if [ -z "$RUN_ID" ]; then
+            if [ -s tools/sweetgl/sweetgl.dylib ]; then
+              mkdir -p "$RUNNER_TEMP/sweetgl"
+              cp tools/sweetgl/sweetgl.dylib "$RUNNER_TEMP/sweetgl/sweetgl.dylib"
+              sha256sum "$RUNNER_TEMP/sweetgl/sweetgl.dylib"
+              echo "SWEETGL_DYLIB=$RUNNER_TEMP/sweetgl/sweetgl.dylib" >> "$GITHUB_ENV"
+              echo "::notice::Using vendored Adreno-512 sweetgl.dylib"
+              exit 0
+            fi
             echo "::notice::No non-expired lavender-sweetgl-a512 artifact found yet; building rootfs without /usr/lib/sweetgl.dylib"
             exit 0
           fi
