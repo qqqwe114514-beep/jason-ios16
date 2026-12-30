@@ -14,6 +14,10 @@
 #define BOARD_NAME	"whyred"
 #define BOARD_SOC	"SDM636"
 #define BOARD_PANEL_H	2160
+#elif defined(BOARD_JASON)
+#define BOARD_NAME	"jason"
+#define BOARD_SOC	"SDM660"
+#define BOARD_PANEL_H	1920
 #else
 #define BOARD_NAME	"lavender"
 #define BOARD_SOC	"SDM660"
