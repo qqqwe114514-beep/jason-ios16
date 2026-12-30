@@ -467,10 +467,10 @@ jobs:
           set -euo pipefail
           KERNEL=xnu/out/kernel.development.lavender
           test -s "$KERNEL" || { echo "::error::missing Lavender XNU kernel"; ls -lR xnu/out; exit 1; }
-          test -s resources/lavender_dtb.bin || { echo "::error::missing Lavender ABL DTB"; exit 1; }
+          test -s resources/jason_dtb.bin || { echo "::error::missing jason ABL DTB"; exit 1; }
           (cd xnu/out && sha256sum -c SHA256SUMS)
-          python3 tools/check_payload.py --board lavender --kernel "$KERNEL"
-          python3 tools/check_payload.py --board lavender --dtb resources/lavender_dtb.bin
+          python3 tools/check_payload.py --board jason --kernel "$KERNEL"
+          python3 tools/check_payload.py --board jason --dtb resources/jason_dtb.bin
 
           # Normal ABL boot path: this image is intended for the boot partition
           # via the user's existing ROM installer. No recovery partition is used.
@@ -504,7 +504,7 @@ jobs:
           build_image() { # output_name diagnostic_args kprintf_spam mute
             local output_name="$1" diagnostic_args="$2" spam="$3" mute="$4"
             rm -rf shim/out
-            BOARD=lavender ROOTDEV=emmcroot0 NO_DUMMY_RAMDISK=1 \
+            BOARD=jason ROOTDEV=emmcroot0 NO_DUMMY_RAMDISK=1 \
               EXTRA_CMDLINE="$COMMON $diagnostic_args" \
               KPRINTF_SPAM="$spam" KPRINTF_MUTE="$mute" \
               PANEL_NOCONSOLE="$NOCONSOLE" \
@@ -561,8 +561,8 @@ jobs:
                   images[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
           manifest = {
               "schema": 1,
-              "device": "Xiaomi Redmi Note 7 / 7S",
-              "codename": "lavender",
+              "device": "Xiaomi Mi Note 3",
+              "codename": "jason",
               "board": "Qualcomm SDM660",
               "image_format": "Android boot image header v0, Qualcomm ABL",
               "preferred_image": "iosboot.img",
@@ -624,7 +624,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lavender-iosboot-payload
+          name: jason-iosboot-payload
           path: dist/
           if-no-files-found: error
 
