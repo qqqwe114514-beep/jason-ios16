@@ -1,10 +1,28 @@
 diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
 --- a/bsd/dev/santoni_touch.c
 +++ b/bsd/dev/santoni_touch.c
-@@ -742,6 +742,65 @@
- 	    touched ? "data changed" : "nothing seen");
+@@ -119,6 +119,7 @@
+ {
+ 	uint32_t v = tlmm_rd(ctl);
+ 
++	printf("PIN_GPIO: read %p -> %08x\n", (void *)ctl, v);
+ 	v &= ~(0xfu << 2);	/* mux 0: plain GPIO, not blsp_i2c1 */
+ 	v &= ~(3u << 0);
+ 	v |= (3u << 0);		/* pull-up */
+@@ -126,6 +127,7 @@
+ 	v |= (3u << 6);		/* drive strength 3 */
+ 	v &= ~TLMM_OE;		/* start as input */
+ 	tlmm_wr(ctl, v);
++	printf("PIN_GPIO: wrote %p -> %08x\n", (void *)ctl, v);
+ 	return v;
  }
  
+@@ -740,6 +742,65 @@
+ 	}
+ 	printf("WHYRED TOUCH: touch test done (%s)\n",
+ 	    touched ? "data changed" : "nothing seen");
++}
++
 +static struct dsx_funcs dsx_global;
 +static int dsx_thread_started;
 +
@@ -62,12 +80,10 @@ diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
 +		}
 +		delay(8000);
 +	}
-+}
-+
+ }
+ 
  /*
-  * whyred's panel scanout buffer, same constants santoni_fb_test() uses
-  * (bsd/dev/santoni_sdhci.c). Painting here is independent of the console:
-@@ -1506,6 +1565,16 @@
+@@ -1506,6 +1567,16 @@
  	}
  	touch_probe_done = 1;
  
@@ -84,7 +100,7 @@ diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
  	south = ml_io_map_unmappable(WHYRED_TLMM_BASE + WHYRED_TLMM_SOUTH,
  	    0x10000, VM_WIMG_IO);
  	north = ml_io_map_unmappable(WHYRED_TLMM_BASE + WHYRED_TLMM_NORTH,
-@@ -1526,10 +1595,16 @@
+@@ -1526,10 +1597,16 @@
  	    "irq cfg %08x io %08x\n", (void *)south, (void *)north, rst_cfg,
  	    rst_io, irq_cfg, irq_io);
  
@@ -105,7 +121,7 @@ diff --git a/bsd/dev/santoni_touch.c b/bsd/dev/santoni_touch.c
  	    pin_read(&touch_sda), pin_read(&touch_scl));
  
  	pulsed = i2c_clear_bus();
-@@ -1627,6 +1702,23 @@
+@@ -1627,6 +1704,23 @@
  		dsx_identify(&dsx);
  		if (touch_s) {
  			dsx_touch_test(&dsx, touch_s);
