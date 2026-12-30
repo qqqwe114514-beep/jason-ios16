@@ -32,6 +32,8 @@ MIN_KERNEL_BYTES = 1 << 20      # anything smaller is a stub, not an XNU kernel
 BOARDS = {
     "whyred": {"msm_id": 0x159, "board_ids": (0x30008, 0x10008), "model": "SDM 636"},
     "lavender": {"msm_id": 0x13D, "board_ids": (0x20008,), "model": "SDM 660"},
+    # Xiaomi Mi Note 3 (jason): sdm660-mtp-jason.dts board-id 30 (0x1e).
+    "jason": {"msm_id": 0x13D, "board_ids": (0x1E,), "model": "SDM 660"},
 }
 
 
